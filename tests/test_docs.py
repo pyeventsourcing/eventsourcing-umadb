@@ -1,12 +1,9 @@
-# -*- coding: utf-8 -*-
 import os
 import sys
 from pathlib import Path
 from subprocess import PIPE, Popen
 from tempfile import NamedTemporaryFile
 from unittest.case import TestCase
-
-from eventsourcing_umadb.server_fixture import temp_umadb_server
 
 BASE_DIR = Path(__file__).parents[1]
 
@@ -32,7 +29,7 @@ class TestDocs(TestCase):
             self.fail(f"README file not found: {path}")
         self.check_code_snippets_in_file(path)
 
-    def check_code_snippets_in_file(self, doc_path: Path) -> None:  # noqa: C901
+    def check_code_snippets_in_file(self, doc_path: Path) -> None:
         lines = []
         num_code_lines = 0
         num_code_lines_in_block = 0
@@ -106,58 +103,53 @@ class TestDocs(TestCase):
                     line = ""
                 elif is_code:
                     # Process line in code block.
-                    if is_rst:
-                        # Restructured code block normally indented with four spaces.
-                        if len(line.strip()):
+                    if len(line.strip()):
+                        if is_rst:
+                            # Restructured code block normally indented with four spaces.
                             if not line.startswith("    "):
                                 self.fail(
-                                    "Code line needs 4-char indent: {}: {}".format(
-                                        repr(line), doc_path
-                                    )
+                                    "Code line needs 4-char indent: "
+                                    f"{line!r}: {doc_path}"
                                 )
                             # Strip four chars of indentation.
                             line = line[4:]
-
-                    if len(line.strip()):
-                        num_code_lines_in_block += 1
-                        num_code_lines += 1
+                        else:
+                            num_code_lines_in_block += 1
+                            num_code_lines += 1
                 else:
                     line = ""
 
                 lines.append(line)
                 last_line = orig_line
 
-        print("{} lines of code in {}".format(num_code_lines, doc_path))
+        print(f"{num_code_lines} lines of code in {doc_path}")
 
         assert lines[0] == ""
         lines[0] = "from __future__ import annotations"
 
         # Write the code into a temp file.
-        tempfile = NamedTemporaryFile("w+")
-        temp_path = tempfile.name
-        tempfile.writelines("\n".join(lines) + "\n")
-        tempfile.flush()
+        with NamedTemporaryFile("w+") as tempfile:
+            temp_path = tempfile.name
+            tempfile.writelines("\n".join(lines) + "\n")
+            tempfile.flush()
 
-        # Run the code and catch errors.
-        p = Popen(
-            [sys.executable, temp_path],
-            stdout=PIPE,
-            stderr=PIPE,
-            env={"PYTHONPATH": BASE_DIR},
-        )
-        outb, errb = p.communicate()
-        out = outb.decode("utf8")
-        err = errb.decode("utf8")
-        out = out.replace(temp_path, str(doc_path))
-        err = err.replace(temp_path, str(doc_path))
-        exit_status = p.wait()
+            # Run the code and catch errors.
+            p = Popen(
+                [sys.executable, temp_path],
+                stdout=PIPE,
+                stderr=PIPE,
+                env={"PYTHONPATH": BASE_DIR},
+            )
+            outb, errb = p.communicate()
+            out = outb.decode("utf8")
+            err = errb.decode("utf8")
+            out = out.replace(temp_path, str(doc_path))
+            err = err.replace(temp_path, str(doc_path))
+            exit_status = p.wait()
 
-        print(out)
-        print(err)
+            print(out)
+            print(err)
 
-        # Check for errors running the code.
-        if exit_status:
-            self.fail(out + err)
-
-        # Close (deletes) the tempfile.
-        tempfile.close()
+            # Check for errors running the code.
+            if exit_status:
+                self.fail(out + err)

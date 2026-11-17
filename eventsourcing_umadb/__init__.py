@@ -1,7 +1,5 @@
-# -*- coding: utf-8 -*-
-from .factory import DcbFactory, Factory  # noqa: F401
+from .factory import DcbFactory
 
 __all__ = [
-    "Factory",
     "DcbFactory",
 ]

@@ -1,6 +1,6 @@
 import threading
 import time
-from typing import Any, Dict
+from typing import Any, ClassVar
 from unittest import TestCase
 
 from eventsourcing.decorator import event
@@ -11,8 +11,6 @@ from eventsourcing.projection import EventProcessor, ProjectionRunner
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
 from umadb import CancelledByUserError
-
-from eventsourcing_umadb.server_fixture import temp_umadb_server
 
 
 class TrainingSchool(DcbApplication):
@@ -28,7 +26,7 @@ class TrainingSchool(DcbApplication):
         dog.add_trick(trick)
         self.repository.save(dog)
 
-    def get_dog(self, dog_id: str) -> Dict[str, Any]:
+    def get_dog(self, dog_id: str) -> dict[str, Any]:
         dog = self.repository.get(dog_id, Dog)
         return {"name": dog.name, "tricks": tuple(dog.tricks)}
 
@@ -53,7 +51,7 @@ class Dog(EnduringObject):
 
 
 class TestDcbApplication(TestCase):
-    dog_school_env = {
+    dog_school_env: ClassVar[dict[str, str]] = {
         "DOG_SCHOOL_PERSISTENCE_MODULE": "eventsourcing_umadb",
         "DOG_SCHOOL_UMADB_URI": "http://127.0.0.1:50051",
     }
@@ -96,7 +94,7 @@ class TestDcbApplication(TestCase):
 
         class MyProjection(EventProcessor[TaggedEvent[Decision], MyView]):
             name = "projection"
-            topics = [get_topic(Dog.TrickAdded)]
+            topics = (get_topic(Dog.TrickAdded),)
 
             def process_event(
                 self, envelope: TaggedEvent[Decision], tracking: Tracking

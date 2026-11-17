@@ -11,8 +11,6 @@ from umadb import (
     QueryItem,
 )
 
-from eventsourcing_umadb.server_fixture import temp_umadb_server
-
 
 class TestUmaDbClient(unittest.TestCase):
     def _generate_tagged_event(self, tag: str) -> Event:
@@ -32,7 +30,7 @@ class TestUmaDbClient(unittest.TestCase):
         client = Client("http://127.0.0.1:50051")
 
         print()
-        num_iters = int(os.environ.get("TEST_BENCHMARK_NUM_ITERS", 3))
+        num_iters = int(os.environ.get("TEST_BENCHMARK_NUM_ITERS", "3"))
         for i in range(num_iters):
             start = datetime.datetime.now()
             num_per_iter = 1000

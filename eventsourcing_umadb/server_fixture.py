@@ -2,9 +2,11 @@ import socket
 import subprocess
 import tempfile
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Generator
+
+# TODO: Maybe move this to the umadb package.
 
 
 @contextmanager
@@ -36,7 +38,7 @@ def temp_umadb_server() -> Generator[str, None, None]:
             # Check if it crashed immediately after binding
             if process.poll() is not None:
                 msg = f"UmaDB crashed on startup (exit code {process.returncode})"
-                raise RuntimeError()
+                raise RuntimeError(msg)
 
             yield connection_uri
 

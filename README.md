@@ -10,7 +10,7 @@ Add the Python `eventsourcing` package to your project with the `umadb` option.
 Run `uv init` to start a new project.
 
 
-    uv add "eventsourcing[umadb,pydantic]~=10.0.0a3"
+    uv add "eventsourcing[umadb,pydantic]~=10.0.0a10"
 
 Pydantic is recommended for modelling and serialising events.
 

@@ -32,8 +32,12 @@ lint-isort:
 lint-mypy:
 	$(POETRY) run mypy
 
+.PHONY: lint-ruff
+lint-ruff:
+	$(POETRY) run ruff check eventsourcing_umadb tests
+
 .PHONY: lint-python
-lint-python: lint-black lint-isort lint-mypy
+lint-python: lint-black lint-isort lint-mypy lint-ruff
 
 .PHONY: lint
 lint: lint-python
@@ -51,7 +55,9 @@ fmt: fmt-black fmt-isort
 
 .PHONY: test
 test:
-	$(POETRY) run python -m unittest discover tests -v
+	#$(POETRY) run python -m unittest discover tests -v
+	$(POETRY) run coverage run -m unittest discover . -v
+	$(POETRY) run coverage report --fail-under=100 --show-missing
 
 .PHONY: benchmark-umadb
 benchmark-umadb:

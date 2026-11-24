@@ -1,20 +1,20 @@
 import threading
+from typing import override
 from unittest import TestCase
 from uuid import uuid4
 
 from eventsourcing.dcb.api import DcbEvent, DcbSequencedEvent
 from eventsourcing.dcb.tests import DcbRecorderTestCase
-from eventsourcing.timestamp import datetime_now_with_tzinfo
-from umadb import Client
+from eventsourcing.persistence import Tracking
+from umadb.testing import umadb_test_client
 
 from eventsourcing_umadb.recorders import UmaDbDcbRecorder
 
-DEFAULT_LOCAL_UMADB_URI = "http://127.0.0.1:50051"
-
 
 class WithUmaDb(TestCase):
+    @override
     def setUp(self) -> None:
-        self.umadb = Client(DEFAULT_LOCAL_UMADB_URI)
+        self.umadb = self.enterContext(umadb_test_client())
 
 
 class TestUmaDbDcbRecorder(DcbRecorderTestCase, WithUmaDb):
@@ -58,7 +58,6 @@ class TestUmaDbDcbRecorder(DcbRecorderTestCase, WithUmaDb):
         def subscribe() -> None:
             with recorder.subscribe(after=initial_position) as subscription:
                 evt = next(subscription)
-                print("Received", evt.event.event_id)
                 received.append(evt)
                 has_received.set()
 
@@ -74,12 +73,16 @@ class TestUmaDbDcbRecorder(DcbRecorderTestCase, WithUmaDb):
             metadata={"correlation_id": str(uuid4())},
         )
         recorder.append(events=[event1])
-        print("Sent", event1.event_id)
-
-        start = datetime_now_with_tzinfo()
         self.assertTrue(has_received.wait(timeout=5))
         self.assertEqual(event1.event_id, received[0].event.event_id)
         self.assertEqual(event1.metadata, received[0].event.metadata)
 
-        duration = (datetime_now_with_tzinfo() - start).total_seconds()
-        print(f"Took: {duration}")
+    def test_insert_tracking(self) -> None:
+        recorder = UmaDbDcbRecorder(self.umadb)
+        max_tracking_id = recorder.max_tracking_id("some-context")
+        self.assertIsNone(max_tracking_id)
+        recorder.insert_tracking(
+            Tracking(context_name="some-context", notification_id=2)
+        )
+        max_tracking_id = recorder.max_tracking_id("some-context")
+        self.assertEqual(2, max_tracking_id)

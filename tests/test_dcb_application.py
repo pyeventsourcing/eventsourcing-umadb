@@ -1,16 +1,20 @@
 import threading
 import time
-from typing import Any, ClassVar
+from typing import Any, override
 from unittest import TestCase
 
 from eventsourcing.decorator import event
 from eventsourcing.domain import TaggedEvent
 from eventsourcing.persistence import Tracking
 from eventsourcing.popo import POPOTrackingRecorder
-from eventsourcing.projection import EventProcessor, ProjectionRunner
+from eventsourcing.projection import (
+    ReadModelPolicy,
+    run_read_model_policy,
+)
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
 from umadb import CancelledByUserError
+from umadb.testing import umadb_server
 
 
 class TrainingSchool(DcbApplication):
@@ -51,10 +55,13 @@ class Dog(EnduringObject):
 
 
 class TestDcbApplication(TestCase):
-    dog_school_env: ClassVar[dict[str, str]] = {
-        "DOG_SCHOOL_PERSISTENCE_MODULE": "eventsourcing_umadb",
-        "DOG_SCHOOL_UMADB_URI": "http://127.0.0.1:50051",
-    }
+    @override
+    def setUp(self) -> None:
+        self.url = self.enterContext(umadb_server())
+        self.dog_school_env: dict[str, str] = {
+            "DOG_SCHOOL_PERSISTENCE_MODULE": "eventsourcing_umadb",
+            "DOG_SCHOOL_UMADB_URI": self.url,
+        }
 
     def test_app(self) -> None:
         app = TrainingSchool(env=self.dog_school_env)
@@ -86,13 +93,13 @@ class TestDcbApplication(TestCase):
         with self.assertRaises(CancelledByUserError):
             next(subscription3)
 
-    def test_projection_runner_works_with_umadb_dcb_subscriptions(self) -> None:
+    def test_event_processor_works_with_umadb_dcb_subscriptions(self) -> None:
         projection_is_running = threading.Event()
 
         class MyView(POPOTrackingRecorder):
             pass
 
-        class MyProjection(EventProcessor[TaggedEvent[Decision], MyView]):
+        class MyPolicy(ReadModelPolicy[TaggedEvent[Decision], MyView]):
             name = "projection"
             topics = (get_topic(Dog.TrickAdded),)
 
@@ -103,15 +110,17 @@ class TestDcbApplication(TestCase):
                 # Just return to other threads so this test isn't delayed.
                 time.sleep(0.01)
 
-        runner = ProjectionRunner(
-            application_class=TrainingSchool,
-            event_processor_class=MyProjection,
-            view_class=MyView,
+        runner = run_read_model_policy(
+            upstream_class=TrainingSchool,
+            policy_class=MyPolicy,
+            read_model_class=MyView,
             env=self.dog_school_env,
         )
 
         # This shouldn't hang (on exiting from the runner context manager).
         with runner:
+            dog_id = runner.upstream.register("Fido")
+            runner.upstream.add_trick(dog_id, "roll over")
             self.assertTrue(projection_is_running.wait(timeout=1))
 
         # This shouldn't hang either (the runner should have been interrupted).

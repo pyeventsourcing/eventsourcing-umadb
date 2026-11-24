@@ -36,8 +36,12 @@ lint-mypy:
 lint-ruff:
 	$(POETRY) run ruff check eventsourcing_umadb tests
 
+.PHONY: lint-pyrefly
+lint-pyrefly:
+	$(POETRY) run pyrefly check eventsourcing_umadb
+
 .PHONY: lint-python
-lint-python: lint-black lint-isort lint-mypy lint-ruff
+lint-python: lint-black lint-isort lint-mypy lint-ruff lint-pyrefly
 
 .PHONY: lint
 lint: lint-python

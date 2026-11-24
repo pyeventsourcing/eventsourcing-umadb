@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import override
 from uuid import uuid4
 
 import umadb
@@ -14,7 +15,8 @@ from eventsourcing.dcb.api import (
     DcbSubscription,
 )
 from eventsourcing.domain import NIL_UUID
-from eventsourcing.persistence import IntegrityError
+from eventsourcing.persistence import IntegrityError, Tracking
+from umadb.umadb import TrackingInfo
 
 
 class UmaDbDcbRecorder(DcbRecorder):
@@ -22,7 +24,10 @@ class UmaDbDcbRecorder(DcbRecorder):
         self.umadb = umadb
 
     def append(
-        self, events: Sequence[DcbEvent], condition: DcbAppendCondition | None = None
+        self,
+        events: Sequence[DcbEvent],
+        condition: DcbAppendCondition | None = None,
+        tracking: Tracking | None = None,
     ) -> int:
         try:
             return self.umadb.append(
@@ -51,6 +56,13 @@ class UmaDbDcbRecorder(DcbRecorder):
                     )
                     if condition
                     else None
+                ),
+                tracking_info=(
+                    None
+                    if tracking is None
+                    else TrackingInfo(
+                        source=tracking.context_name, position=tracking.notification_id
+                    )
                 ),
             )
         except umadb.IntegrityError as exc:
@@ -96,6 +108,17 @@ class UmaDbDcbRecorder(DcbRecorder):
             query=query,
             after=after,
         )
+
+    def insert_tracking(self, tracking: Tracking) -> None:
+        self.umadb.append(
+            events=[],
+            tracking_info=TrackingInfo(
+                source=tracking.context_name, position=tracking.notification_id
+            ),
+        )
+
+    def max_tracking_id(self, context_name: str) -> int | None:
+        return self.umadb.get_tracking_info(source=context_name)
 
 
 class UmaDbDcbReadResponse(DcbReadResponse):
@@ -168,6 +191,7 @@ class UmaDbDcbSubscription(DcbSubscription[UmaDbDcbRecorder]):
                 ),
             )
 
+    @override
     def stop(self) -> None:
         super().stop()
         self._subscription.cancel()

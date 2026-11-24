@@ -3,12 +3,21 @@ import sys
 from pathlib import Path
 from subprocess import PIPE, Popen
 from tempfile import NamedTemporaryFile
+from typing import override
 from unittest.case import TestCase
+
+from umadb.testing import umadb_server
 
 BASE_DIR = Path(__file__).parents[1]
 
 
 class TestDocs(TestCase):
+    @override
+    def setUp(self) -> None:
+        super().setUp()
+        self.umadb_url = self.enterContext(umadb_server())
+
+    @override
     def tearDown(self) -> None:
         self.clean_env()
 
@@ -118,6 +127,9 @@ class TestDocs(TestCase):
                             num_code_lines += 1
                 else:
                     line = ""
+
+                if "http://127.0.0.1:50051" in line:
+                    line = line.replace("http://127.0.0.1:50051", self.umadb_url)
 
                 lines.append(line)
                 last_line = orig_line

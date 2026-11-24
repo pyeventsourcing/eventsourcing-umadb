@@ -26,7 +26,7 @@ requires-python = ">=3.12"
 
 dependencies = [
     "eventsourcing>=10.0.0a10",
-    "umadb>=0.7.10",
+    "umadb>=0.7.11",
     "pyrefly (>=0.60.0)",
 ]
 
@@ -45,8 +45,8 @@ coverage = "*"
 ruff = "*"
 pyright = "*"
 pyrefly = "*"
-eventsourcing = { version = ">=10.0.0a10", extras = ["crypto", "pydantic", "msgspec"], allow-prereleases = true }
-#eventsourcing = {path = "../eventsourcing", extras = ["crypto", "pydantic", "msgspec"], develop = true}
+#eventsourcing = { version = ">=10.0.0a10", extras = ["crypto", "pydantic", "msgspec"], allow-prereleases = true }
+eventsourcing = {path = "../eventsourcing", extras = ["crypto", "pydantic", "msgspec"], develop = true}
 
 types-protobuf = "*"
 msgspec = "*"
@@ -115,3 +115,11 @@ combine_as_imports = true
 profile = "black"
 sections = "FUTURE,STDLIB,THIRDPARTY,FIRSTPARTY,LOCALFOLDER"
 skip = ".eggs,.pip-cache,.poetry,venv,.venv,dist"
+
+[tool.pyrefly]
+python-version = "3.12"
+preset = "strict"
+project-includes = [
+    "eventsourcing_umadb/**/*.py",
+    "tests/**/*.py",
+]

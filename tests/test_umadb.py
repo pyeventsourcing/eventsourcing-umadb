@@ -10,7 +10,7 @@ from umadb import (
     Query,
     QueryItem,
 )
-from umadb.testing import umadb_test_client
+from umadb.testing import umadb_client
 
 
 class TestUmaDbClient(unittest.TestCase):
@@ -27,7 +27,7 @@ class TestUmaDbClient(unittest.TestCase):
 
     @override
     def setUp(self) -> None:
-        self.client = self.enterContext(umadb_test_client())
+        self.client = self.enterContext(umadb_client())
 
     # @skipIf("TEST_BENCHMARK_NUM_ITERS" not in os.environ, "Don't mess up the tags")
     def test_benchmark_dcb_append(self) -> None:

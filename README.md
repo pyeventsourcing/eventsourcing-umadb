@@ -71,12 +71,12 @@ class DogSummary(TypedDict):
 
 Configure the application to use UmaDB. Set environment variable
 `PERSISTENCE_MODULE` to `'eventsourcing_umadb'`, and set
-`UMADB_URI` to your UmaDB URI.
+`UMADB_URL` to your UmaDB URL.
 
 ```python
 app = TrainingSchool(env={
     "PERSISTENCE_MODULE": "eventsourcing_umadb",
-    "UMADB_URI": "http://127.0.0.1:50051",
+    "UMADB_URL": "http://127.0.0.1:50051",
 })
 ```
 

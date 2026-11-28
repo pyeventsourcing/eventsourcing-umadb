@@ -14,7 +14,7 @@ from eventsourcing.projection import (
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
 from umadb import CancelledByUserError
-from umadb.testing import umadb_server
+from umadb.testing import umadb_server_url
 
 
 class TrainingSchool(DcbApplication):
@@ -57,10 +57,10 @@ class Dog(EnduringObject):
 class TestDcbApplication(TestCase):
     @override
     def setUp(self) -> None:
-        self.url = self.enterContext(umadb_server())
+        self.url = self.enterContext(umadb_server_url())
         self.dog_school_env: dict[str, str] = {
             "DOG_SCHOOL_PERSISTENCE_MODULE": "eventsourcing_umadb",
-            "DOG_SCHOOL_UMADB_URI": self.url,
+            "DOG_SCHOOL_UMADB_URL": self.url,
         }
 
     def test_app(self) -> None:

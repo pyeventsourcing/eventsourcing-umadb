@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 from typing import override
 from unittest.case import TestCase
 
-from umadb.testing import umadb_server
+from umadb.testing import umadb_server_url
 
 BASE_DIR = Path(__file__).parents[1]
 
@@ -15,7 +15,7 @@ class TestDocs(TestCase):
     @override
     def setUp(self) -> None:
         super().setUp()
-        self.umadb_url = self.enterContext(umadb_server())
+        self.umadb_url = self.enterContext(umadb_server_url())
 
     @override
     def tearDown(self) -> None:

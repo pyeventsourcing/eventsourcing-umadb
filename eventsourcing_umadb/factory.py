@@ -11,16 +11,16 @@ from eventsourcing_umadb.recorders import UmaDbDcbRecorder
 
 
 class BaseUmaDbFactory(BaseInfrastructureFactory):
-    UMADB_URI = "UMADB_URI"
+    UMADB_URL = "UMADB_URL"
 
     def __init__(self, env: Environment):
         super().__init__(env)
-        uri = self.env.get(self.UMADB_URI)
+        uri = self.env.get(self.UMADB_URL)
         if uri is None:
             raise OSError(
-                f"'{self.UMADB_URI}' not found "
+                f"'{self.UMADB_URL}' not found "
                 "in environment with keys: "
-                f"'{', '.join(self.env.create_keys(self.UMADB_URI))}'"
+                f"'{', '.join(self.env.create_keys(self.UMADB_URL))}'"
             )
         self.umadb = Client(url=uri)
 

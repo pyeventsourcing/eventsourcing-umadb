@@ -26,7 +26,7 @@ requires-python = ">=3.12"
 
 dependencies = [
     "eventsourcing>=10.0.0a10",
-    "umadb>=0.7.11",
+    "umadb>=0.7.14",
     "pyrefly (>=0.60.0)",
 ]
 

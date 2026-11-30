@@ -16,7 +16,6 @@ from eventsourcing.dcb.api import (
 )
 from eventsourcing.domain import NIL_UUID
 from eventsourcing.persistence import IntegrityError, Tracking
-from umadb.umadb import TrackingInfo
 
 
 class UmaDbDcbRecorder(DcbRecorder):
@@ -60,7 +59,7 @@ class UmaDbDcbRecorder(DcbRecorder):
                 tracking_info=(
                     None
                     if tracking is None
-                    else TrackingInfo(
+                    else umadb.TrackingInfo(
                         source=tracking.context_name, position=tracking.notification_id
                     )
                 ),
@@ -112,7 +111,7 @@ class UmaDbDcbRecorder(DcbRecorder):
     def insert_tracking(self, tracking: Tracking) -> None:
         self.umadb.append(
             events=[],
-            tracking_info=TrackingInfo(
+            tracking_info=umadb.TrackingInfo(
                 source=tracking.context_name, position=tracking.notification_id
             ),
         )

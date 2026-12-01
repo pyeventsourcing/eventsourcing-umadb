@@ -91,7 +91,7 @@ class UmaDbDcbRecorder(DcbRecorder):
                 if query
                 else None
             ),
-            start=after + 1 if after else None,
+            after=after,
             limit=limit,
         )
         return UmaDbDcbReadResponse(r)

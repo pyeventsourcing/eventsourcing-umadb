@@ -1,7 +1,7 @@
 from typing import override
 from unittest import TestCase
 
-from eventsourcing.dcb.tests import DcbRecorderTestCase
+from eventsourcing.tests.dcb import DcbRecorderTestCase
 from umadb.testing import umadb_client
 
 from eventsourcing_umadb.recorders import UmaDbDcbRecorder

@@ -74,6 +74,7 @@ class UmaDbDcbRecorder(DcbRecorder):
         self,
         query: DcbQuery | None = None,
         *,
+        backwards: bool = False,
         after: int | None = None,
         limit: int | None = None,
     ) -> DcbReadResponse:
@@ -91,6 +92,7 @@ class UmaDbDcbRecorder(DcbRecorder):
                 if query
                 else None
             ),
+            backwards=backwards,
             after=after,
             limit=limit,
         )

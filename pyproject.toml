@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "eventsourcing-umadb"
-version = "0.5.0a1"
+version = "0.5.0a2"
 description = "Python package for eventsourcing with UmaDB"
 authors = [
     { "name" = "John Bywater", "email" = "john.bywater@appropriatesoftware.net" },
@@ -25,7 +25,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 
 dependencies = [
-    "eventsourcing>=10.0.0a10",
+    "eventsourcing>=10.0.0a11",
     "umadb>=0.8.1",
     "pyrefly (>=0.60.0)",
 ]
@@ -45,8 +45,8 @@ coverage = "*"
 ruff = "*"
 pyright = "*"
 pyrefly = "*"
-#eventsourcing = { version = ">=10.0.0a10", extras = ["crypto", "pydantic", "msgspec"], allow-prereleases = true }
-eventsourcing = {path = "../eventsourcing", extras = ["crypto", "pydantic", "msgspec"], develop = true}
+eventsourcing = { version = ">=10.0.0a11", extras = ["crypto", "pydantic", "msgspec"], allow-prereleases = true }
+#eventsourcing = {path = "../eventsourcing", extras = ["crypto", "pydantic", "msgspec"], develop = true}
 
 types-protobuf = "*"
 msgspec = "*"

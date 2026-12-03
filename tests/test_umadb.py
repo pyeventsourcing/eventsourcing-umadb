@@ -2,6 +2,7 @@ import datetime
 import os
 import unittest
 from typing import override
+from unittest import skipIf
 from uuid import uuid4
 
 from umadb import (
@@ -29,7 +30,7 @@ class TestUmaDbClient(unittest.TestCase):
     def setUp(self) -> None:
         self.client = self.enterContext(umadb_client())
 
-    # @skipIf("TEST_BENCHMARK_NUM_ITERS" not in os.environ, "Don't mess up the tags")
+    @skipIf("TEST_BENCHMARK_NUM_ITERS" not in os.environ, "Running locally")
     def test_benchmark_dcb_append(self) -> None:
         print()
         num_iters = int(os.environ.get("TEST_BENCHMARK_NUM_ITERS", "3"))

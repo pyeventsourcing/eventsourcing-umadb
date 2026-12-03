@@ -1,8 +1,9 @@
 from typing import override
 
-from eventsourcing.persistence import Tracking
+from eventsourcing.persistence.common import Tracking
 from eventsourcing.popo import POPOTrackingRecorder
 from eventsourcing.tests.projection import (
+    DcbToDcbReadModelTestCase,
     DcbToDcbTestCase,
     DcbToReadModelTestCase,
     StudentAnalyticsReadModel,
@@ -57,7 +58,7 @@ class TestDcbToReadModelWithUmaDB(DcbToReadModelTestCase):
         return {
             "PERSISTENCE_MODULE": "eventsourcing_umadb",
             "UMADB_URL": self.url,
-            f"{StudentAnalyticsReadModelPolicy.name.upper()}_PERSISTENCE_MODULE": (
+            f"{StudentAnalyticsReadModelPolicy.read_model_name.upper()}_PERSISTENCE_MODULE": (
                 "eventsourcing.popo"
             ),
         }
@@ -76,6 +77,22 @@ class TestDcbToDcbWithUmaDB(DcbToDcbTestCase):
             "PERSISTENCE_MODULE": "eventsourcing_umadb",
             "UMADB_URL": self.upstream_url,
             "COUNTERS_PERSISTENCE_MODULE": "eventsourcing_umadb",
+            "COUNTERS_UMADB_URL": self.downstream_url,
+        }
+
+
+class TestDcbToDcbReadModelWithUmaDB(DcbToDcbReadModelTestCase):
+    @override
+    def setUp(self) -> None:
+        self.upstream_url = self.enterContext(umadb_server_url())
+        self.downstream_url = self.enterContext(umadb_server_url())
+        super().setUp()
+
+    @override
+    def build_env(self) -> dict[str, str]:
+        return {
+            "PERSISTENCE_MODULE": "eventsourcing_umadb",
+            "DCBAPPLICATION_UMADB_URL": self.upstream_url,
             "COUNTERS_UMADB_URL": self.downstream_url,
         }
 

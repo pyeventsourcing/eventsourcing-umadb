@@ -5,11 +5,11 @@ from unittest import TestCase
 
 from eventsourcing.decorator import event
 from eventsourcing.domain import TaggedEvent
-from eventsourcing.persistence import Tracking
+from eventsourcing.persistence.common import Tracking
 from eventsourcing.popo import POPOTrackingRecorder
 from eventsourcing.projection import (
-    ReadModelPolicy,
-    run_read_model_policy,
+    TrackingReadModelPolicy,
+    run_read_model,
 )
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
@@ -99,7 +99,7 @@ class TestDcbApplication(TestCase):
         class MyView(POPOTrackingRecorder):
             pass
 
-        class MyPolicy(ReadModelPolicy[TaggedEvent[Decision], MyView]):
+        class MyPolicy(TrackingReadModelPolicy[TaggedEvent[Decision], MyView]):
             name = "projection"
             topics = (get_topic(Dog.TrickAdded),)
 
@@ -110,11 +110,12 @@ class TestDcbApplication(TestCase):
                 # Just return to other threads so this test isn't delayed.
                 time.sleep(0.01)
 
-        runner = run_read_model_policy(
-            upstream_class=TrainingSchool,
-            policy_class=MyPolicy,
-            read_model_class=MyView,
-            env=self.dog_school_env,
+        runner = run_read_model(
+            upstream=TrainingSchool(env=self.dog_school_env),
+            policy=MyPolicy.construct(
+                read_model_class=MyView,
+                env=self.dog_school_env,
+            ),
         )
 
         # This shouldn't hang (on exiting from the runner context manager).

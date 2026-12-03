@@ -1,7 +1,7 @@
 from typing import override
 from unittest import TestCase
 
-from eventsourcing.dcb.persistence import DcbInfrastructureFactory
+from eventsourcing.persistence.dcb import DcbInfrastructureFactory
 from eventsourcing.utils import Environment
 from umadb import TransportError
 from umadb.testing import umadb_server_url

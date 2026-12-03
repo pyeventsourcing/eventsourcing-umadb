@@ -5,7 +5,10 @@ from typing import override
 from uuid import uuid4
 
 import umadb
-from eventsourcing.dcb.api import (
+from eventsourcing.domain import NIL_UUID
+from eventsourcing.errors import IntegrityError
+from eventsourcing.persistence.common import Tracking
+from eventsourcing.persistence.dcb import (
     DcbAppendCondition,
     DcbEvent,
     DcbQuery,
@@ -14,11 +17,14 @@ from eventsourcing.dcb.api import (
     DcbSequencedEvent,
     DcbSubscription,
 )
-from eventsourcing.domain import NIL_UUID
-from eventsourcing.persistence import IntegrityError, Tracking
 
 
 class UmaDbDcbRecorder(DcbRecorder):
+    """
+    :class:`~eventsourcing.dcb.api.DcbRecorder` backed by a :class:`umadb.Client`
+    gRPC connection.
+    """
+
     def __init__(self, umadb: umadb.Client):
         self.umadb = umadb
 
@@ -103,7 +109,7 @@ class UmaDbDcbRecorder(DcbRecorder):
         query: DcbQuery | None = None,
         *,
         after: int | None = None,
-    ) -> UmaDbDcbSubscription:
+    ) -> DcbSubscription[DcbRecorder]:
         return UmaDbDcbSubscription(
             recorder=self,
             query=query,

@@ -1,16 +1,14 @@
 import contextlib
 from typing import override
 
-from eventsourcing.dcb.api import DcbRecorder
-from eventsourcing.dcb.persistence import DcbInfrastructureFactory
-from eventsourcing.persistence import BaseInfrastructureFactory
+from eventsourcing.persistence.dcb import DcbInfrastructureFactory, DcbRecorder
 from eventsourcing.utils import Environment
 from umadb import Client
 
 from eventsourcing_umadb.recorders import UmaDbDcbRecorder
 
 
-class BaseUmaDbFactory(BaseInfrastructureFactory):
+class DcbFactory(DcbInfrastructureFactory):
     UMADB_URL = "UMADB_URL"
 
     def __init__(self, env: Environment):
@@ -29,7 +27,5 @@ class BaseUmaDbFactory(BaseInfrastructureFactory):
         with contextlib.suppress(AttributeError):
             self.umadb.close()
 
-
-class DcbFactory(BaseUmaDbFactory, DcbInfrastructureFactory):
     def dcb_recorder(self) -> DcbRecorder:
         return UmaDbDcbRecorder(self.umadb)

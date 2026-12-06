@@ -7,19 +7,19 @@ from uuid import uuid4
 import umadb
 from eventsourcing.domain import NIL_UUID
 from eventsourcing.errors import IntegrityError
-from eventsourcing.persistence.common import Tracking
+from eventsourcing.persistence.common import TrackingInfo
 from eventsourcing.persistence.dcb import (
+    AbstractDcbReadResponse,
+    AbstractDcbRecorder,
+    AbstractDcbSubscription,
     DcbAppendCondition,
     DcbEvent,
     DcbQuery,
-    DcbReadResponse,
-    DcbRecorder,
     DcbSequencedEvent,
-    DcbSubscription,
 )
 
 
-class UmaDbDcbRecorder(DcbRecorder):
+class UmaDBRecorder(AbstractDcbRecorder):
     """
     :class:`~eventsourcing.dcb.api.DcbRecorder` backed by a :class:`umadb.Client`
     gRPC connection.
@@ -32,7 +32,7 @@ class UmaDbDcbRecorder(DcbRecorder):
         self,
         events: Sequence[DcbEvent],
         condition: DcbAppendCondition | None = None,
-        tracking: Tracking | None = None,
+        tracking: TrackingInfo | None = None,
     ) -> int:
         try:
             return self.umadb.append(
@@ -83,7 +83,7 @@ class UmaDbDcbRecorder(DcbRecorder):
         backwards: bool = False,
         after: int | None = None,
         limit: int | None = None,
-    ) -> DcbReadResponse:
+    ) -> UmaDBReadResponse:
         r = self.umadb.read(
             (
                 umadb.Query(
@@ -102,21 +102,21 @@ class UmaDbDcbRecorder(DcbRecorder):
             after=after,
             limit=limit,
         )
-        return UmaDbDcbReadResponse(r)
+        return UmaDBReadResponse(r)
 
     def subscribe(
         self,
         query: DcbQuery | None = None,
         *,
         after: int | None = None,
-    ) -> DcbSubscription[DcbRecorder]:
-        return UmaDbDcbSubscription(
+    ) -> UmaDBSubscription:
+        return UmaDBSubscription(
             recorder=self,
             query=query,
             after=after,
         )
 
-    def insert_tracking(self, tracking: Tracking) -> None:
+    def insert_tracking(self, tracking: TrackingInfo) -> None:
         self.umadb.append(
             events=[],
             tracking_info=umadb.TrackingInfo(
@@ -128,7 +128,7 @@ class UmaDbDcbRecorder(DcbRecorder):
         return self.umadb.get_tracking_info(source=context_name)
 
 
-class UmaDbDcbReadResponse(DcbReadResponse):
+class UmaDBReadResponse(AbstractDcbReadResponse):
     def __init__(self, read_response: umadb.ReadResponse) -> None:
         self.read_response = read_response
 
@@ -150,10 +150,10 @@ class UmaDbDcbReadResponse(DcbReadResponse):
         )
 
 
-class UmaDbDcbSubscription(DcbSubscription[UmaDbDcbRecorder]):
+class UmaDBSubscription(AbstractDcbSubscription[UmaDBRecorder]):
     def __init__(
         self,
-        recorder: UmaDbDcbRecorder,
+        recorder: UmaDBRecorder,
         query: DcbQuery | None = None,
         after: int | None = None,
     ) -> None:

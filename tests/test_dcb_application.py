@@ -3,17 +3,15 @@ import time
 from typing import Any, override
 from unittest import TestCase
 
+import umadb
 from eventsourcing.decorator import event
-from eventsourcing.domain import TaggedEvent
-from eventsourcing.persistence.common import Tracking
+from eventsourcing.domain import Tagged
+from eventsourcing.errors import EventProcessorStoppedError
+from eventsourcing.persistence.common import TrackingInfo
 from eventsourcing.popo import POPOTrackingRecorder
-from eventsourcing.projection import (
-    TrackingReadModelPolicy,
-    run_read_model,
-)
+from eventsourcing.projection import TrackingReadModelPolicy
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
-from umadb import CancelledByUserError
 from umadb.testing import umadb_server_url
 
 
@@ -79,7 +77,7 @@ class TestDcbApplication(TestCase):
 
         subscription1 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
         envelope, _ = next(subscription1)
-        self.assertIsInstance(envelope, TaggedEvent)
+        self.assertIsInstance(envelope, Tagged)
 
         subscription2 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
         subscription2.stop()
@@ -90,7 +88,7 @@ class TestDcbApplication(TestCase):
             subscription3 = app.application_subscription(
                 topics=[get_topic(Dog.TrickAdded)]
             )
-        with self.assertRaises(CancelledByUserError):
+        with self.assertRaises(umadb.CancelledByUserError):
             next(subscription3)
 
     def test_event_processor_works_with_umadb_dcb_subscriptions(self) -> None:
@@ -99,30 +97,28 @@ class TestDcbApplication(TestCase):
         class MyView(POPOTrackingRecorder):
             pass
 
-        class MyPolicy(TrackingReadModelPolicy[TaggedEvent[Decision], MyView]):
+        class MyPolicy(TrackingReadModelPolicy[Tagged[Decision], MyView]):
             name = "projection"
             topics = (get_topic(Dog.TrickAdded),)
 
             def process_event(
-                self, envelope: TaggedEvent[Decision], tracking: Tracking
+                self, envelope: Tagged[Decision], tracking: TrackingInfo
             ) -> None:
                 projection_is_running.set()
                 # Just return to other threads so this test isn't delayed.
                 time.sleep(0.01)
 
-        runner = run_read_model(
-            upstream=TrainingSchool(env=self.dog_school_env),
-            policy=MyPolicy.construct(
-                read_model_class=MyView,
-                env=self.dog_school_env,
-            ),
-        )
+        processor = MyPolicy.construct(
+            read_model_class=MyView,
+            env=self.dog_school_env,
+        ).process(TrainingSchool(env=self.dog_school_env))
 
         # This shouldn't hang (on exiting from the runner context manager).
-        with runner:
-            dog_id = runner.upstream.register("Fido")
-            runner.upstream.add_trick(dog_id, "roll over")
+        with processor:
+            dog_id = processor.upstream.register("Fido")
+            processor.upstream.add_trick(dog_id, "roll over")
             self.assertTrue(projection_is_running.wait(timeout=1))
 
         # This shouldn't hang either (the runner should have been interrupted).
-        runner.run_forever()
+        with self.assertRaises(EventProcessorStoppedError):
+            processor.run_forever()

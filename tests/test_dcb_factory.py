@@ -1,12 +1,12 @@
 from typing import override
 from unittest import TestCase
 
+from eventsourcing.common import Environment
 from eventsourcing.persistence.dcb import DcbInfrastructureFactory
-from eventsourcing.utils import Environment
 from umadb import TransportError
 from umadb.testing import umadb_server_url
 
-from eventsourcing_umadb.recorders import UmaDbDcbRecorder
+from eventsourcing_umadb.recorders import UmaDBRecorder
 
 
 class TestDcbFactory(TestCase):
@@ -34,7 +34,7 @@ class TestDcbFactory(TestCase):
     def test_construct_factory(self) -> None:
         factory = DcbInfrastructureFactory.construct(self.good_env)
         recorder = factory.dcb_recorder()
-        self.assertIsInstance(recorder, UmaDbDcbRecorder)
+        self.assertIsInstance(recorder, UmaDBRecorder)
 
         with self.assertRaises(EnvironmentError) as cm1:
             factory = DcbInfrastructureFactory.construct(self.bad_env_missing_uri)

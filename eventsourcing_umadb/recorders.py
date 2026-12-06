@@ -21,8 +21,7 @@ from eventsourcing.persistence.dcb import (
 
 class UmaDBRecorder(AbstractDcbRecorder):
     """
-    :class:`~eventsourcing.dcb.api.DcbRecorder` backed by a :class:`umadb.Client`
-    gRPC connection.
+    DCB recorder backed by UmaDB.
     """
 
     def __init__(self, umadb: umadb.Client):

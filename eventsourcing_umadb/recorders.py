@@ -65,7 +65,7 @@ class UmaDBRecorder(AbstractDcbRecorder):
                     None
                     if tracking is None
                     else umadb.TrackingInfo(
-                        source=tracking.context_name, position=tracking.notification_id
+                        source=tracking.context_name, position=tracking.position
                     )
                 ),
             )
@@ -119,7 +119,7 @@ class UmaDBRecorder(AbstractDcbRecorder):
         self.umadb.append(
             events=[],
             tracking_info=umadb.TrackingInfo(
-                source=tracking.context_name, position=tracking.notification_id
+                source=tracking.context_name, position=tracking.position
             ),
         )
 

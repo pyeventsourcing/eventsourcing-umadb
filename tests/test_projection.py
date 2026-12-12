@@ -57,7 +57,7 @@ class TestDcbToReadModelWithUmaDB(DcbToReadModelTestCase):
         return {
             "PERSISTENCE_MODULE": "eventsourcing_umadb",
             "UMADB_URL": self.url,
-            f"{StudentAnalyticsReadModelPolicy.read_model_name.upper()}_PERSISTENCE_MODULE": (
+            f"{StudentAnalyticsReadModelPolicy.default_context_name.upper()}_PERSISTENCE_MODULE": (
                 "eventsourcing.popo"
             ),
         }

@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import umadb
 from eventsourcing.domain import NIL_UUID
-from eventsourcing.errors import IntegrityError
+from eventsourcing.errors import CancelledByUserError, IntegrityError
 from eventsourcing.persistence.common import TrackingInfo
 from eventsourcing.persistence.dcb import (
     AbstractDcbReadResponse,
@@ -115,7 +115,7 @@ class UmaDBRecorder(AbstractDcbRecorder):
             after=after,
         )
 
-    def insert_tracking(self, tracking: TrackingInfo) -> None:
+    def insert_tracking_info(self, tracking: TrackingInfo) -> None:
         self.umadb.append(
             events=[],
             tracking_info=umadb.TrackingInfo(
@@ -123,7 +123,7 @@ class UmaDBRecorder(AbstractDcbRecorder):
             ),
         )
 
-    def max_tracking_id(self, context_name: str) -> int | None:
+    def max_tracked_position(self, context_name: str) -> int | None:
         return self.umadb.get_tracking_info(source=context_name)
 
 
@@ -181,10 +181,8 @@ class UmaDBSubscription(AbstractDcbSubscription[UmaDBRecorder]):
     def __next__(self) -> DcbSequencedEvent:
         try:
             sequenced = next(self._subscription)
-        except umadb.CancelledByUserError:
-            if self._has_been_stopped:
-                raise StopIteration
-            raise
+        except umadb.CancelledByUserError as e:
+            raise CancelledByUserError from e
         else:
             return DcbSequencedEvent(
                 position=sequenced.position,

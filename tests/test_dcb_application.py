@@ -3,10 +3,9 @@ import time
 from typing import Any, override
 from unittest import TestCase
 
-import umadb
 from eventsourcing.decorator import event
 from eventsourcing.domain import Tagged
-from eventsourcing.errors import EventProcessorStoppedError
+from eventsourcing.errors import CancelledByUserError
 from eventsourcing.persistence.common import TrackingInfo
 from eventsourcing.popo import POPOTrackingRecorder
 from eventsourcing.projection import TrackingRecorderPolicy
@@ -75,21 +74,41 @@ class TestDcbApplication(TestCase):
         assert dog["name"] == "Fido"
         assert dog["tricks"] == ("roll over", "play dead")
 
+        # Iterate before entering context manager.
         subscription1 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
         envelope, _ = next(subscription1)
         self.assertIsInstance(envelope, Tagged)
+        subscription1.stop()
 
+        # Stop before entering context manager, then iterate.
         subscription2 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
         subscription2.stop()
-        with self.assertRaises(StopIteration):
+        with self.assertRaises(CancelledByUserError):
             next(subscription2)
 
+        # Close app but don't close subscription.
         with app:
             subscription3 = app.application_subscription(
                 topics=[get_topic(Dog.TrickAdded)]
             )
-        with self.assertRaises(umadb.CancelledByUserError):
+        # TODO: Write a test case in the eventsourcing library which
+        #   which checks subscriptions raise like this in all apps.
+        # TODO: Will need to do something with POPO and Postgres too.
+        with self.assertRaises(CancelledByUserError):
             next(subscription3)
+
+        # Break from inside iterator.
+        subscription4 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
+        for _ in subscription4:
+            break
+        subscription4.stop()
+
+        # Break from iterator after entering context manager (exit does not raise).
+        subscription4 = app.application_subscription(topics=[get_topic(Dog.TrickAdded)])
+        with subscription4:
+            for _ in subscription4:
+                break
+        subscription4.stop()
 
     def test_event_processor_works_with_umadb_dcb_subscriptions(self) -> None:
         projection_is_running = threading.Event()
@@ -114,11 +133,12 @@ class TestDcbApplication(TestCase):
         ).process(TrainingSchool(env=self.dog_school_env))
 
         # This shouldn't hang (on exiting from the runner context manager).
+
         with processor:
             dog_id = processor.upstream.register("Fido")
             processor.upstream.add_trick(dog_id, "roll over")
             self.assertTrue(projection_is_running.wait(timeout=1))
 
         # This shouldn't hang either (the runner should have been interrupted).
-        with self.assertRaises(EventProcessorStoppedError):
+        with self.assertRaises(CancelledByUserError):
             processor.run_forever()

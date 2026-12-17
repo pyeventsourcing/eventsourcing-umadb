@@ -8,7 +8,7 @@ from eventsourcing.domain import Tagged
 from eventsourcing.errors import CancelledByUserError
 from eventsourcing.persistence.common import TrackingInfo
 from eventsourcing.popo import POPOTrackingRecorder
-from eventsourcing.projection import TrackingRecorderPolicy
+from eventsourcing.projection import ReadModelPolicy
 from eventsourcing.pydantic import DcbApplication, Decision, EnduringObject
 from eventsourcing.utils import get_topic
 from umadb.testing import umadb_server_url
@@ -116,7 +116,7 @@ class TestDcbApplication(TestCase):
         class MyView(POPOTrackingRecorder):
             pass
 
-        class MyPolicy(TrackingRecorderPolicy[Tagged[Decision], MyView]):
+        class MyPolicy(ReadModelPolicy[Tagged[Decision], MyView]):
             name = "projection"
             topics = (get_topic(Dog.TrickAdded),)
 

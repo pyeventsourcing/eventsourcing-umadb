@@ -273,14 +273,14 @@ files = [
 
 [[package]]
 name = "eventsourcing"
-version = "10.0.0b2"
+version = "10.0.0b3"
 description = "Event sourcing in Python"
 optional = false
 python-versions = ">=3.12.0"
 groups = ["main", "dev"]
 files = [
-    {file = "eventsourcing-10.0.0b2-py3-none-any.whl", hash = "sha256:80b8ac8feb61dcc36870801face39db4c758357c322cd03d247159b7b61a483a"},
-    {file = "eventsourcing-10.0.0b2.tar.gz", hash = "sha256:e83ff7e12a27d830d894cfddbc7fa24af3fd8649987f3d7dc33e01e589f349f9"},
+    {file = "eventsourcing-10.0.0b3-py3-none-any.whl", hash = "sha256:56552cdda3461da3a947e26e17e5512639795eb3cac171f691b28a7606c6f1b1"},
+    {file = "eventsourcing-10.0.0b3.tar.gz", hash = "sha256:f5fcf5e83359a04e8e994a35bc295caf3a606dab562e4d16c8f240ba1f557f57"},
 ]
 
 [package.dependencies]
